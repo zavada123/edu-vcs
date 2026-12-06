@@ -31,10 +31,12 @@ export type GoalCheck =
   | { readonly type: "uncommitted"; readonly path: string }
   /** The last commit changed exactly these files. */
   | { readonly type: "lastCommitChanged"; readonly paths: ReadonlyArray<string> }
-  /** No file in the folder has conflict marks and no merge waits. */
+  /** A merge is committed: the last commit has two parents, and no file has conflict marks. */
   | { readonly type: "noConflict" }
   /** The repository knows the server `origin`. */
   | { readonly type: "remote" }
+  /** The last commit of the server branch has the file. */
+  | { readonly type: "serverHas"; readonly path: string; readonly branch: string }
   /** The server has the branch, with the same last commit as the local branch. */
   | { readonly type: "pushed"; readonly branch: string }
   /** The local branch has a commit of this author (a classmate's commit came with pull). */
@@ -116,8 +118,21 @@ const checkRepo = (world: World, repo: Repo, goal: GoalCheck): boolean => {
       const changed = changedNames(before, commit.tree)
       return changed.length === goal.paths.length && goal.paths.every((p) => changed.includes(p))
     }
-    case "noConflict":
-      return repo.merging === null && Object.values(world.work).every((t) => !hasConflictMarks(t))
+    case "noConflict": {
+      const id = headId(repo)
+      const commit = id === undefined ? undefined : repo.commits[id]
+      return (
+        repo.merging === null &&
+        commit !== undefined &&
+        commit.parents.length > 1 &&
+        [...Object.values(world.work), ...Object.values(commit.tree)].every((t) => !hasConflictMarks(t))
+      )
+    }
+    case "serverHas": {
+      const server = repo.remote === null ? undefined : world.servers[repo.remote.url]
+      const tip = server?.branches[goal.branch]
+      return tip !== undefined && server?.commits[tip]?.tree[goal.path] !== undefined
+    }
     case "remote":
       return repo.remote !== null
     case "pushed": {

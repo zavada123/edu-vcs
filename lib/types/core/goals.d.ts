@@ -71,13 +71,19 @@ export type GoalCheck =
     readonly type: "lastCommitChanged";
     readonly paths: ReadonlyArray<string>;
 }
-/** No file in the folder has conflict marks and no merge waits. */
+/** A merge is committed: the last commit has two parents, and no file has conflict marks. */
  | {
     readonly type: "noConflict";
 }
 /** The repository knows the server `origin`. */
  | {
     readonly type: "remote";
+}
+/** The last commit of the server branch has the file. */
+ | {
+    readonly type: "serverHas";
+    readonly path: string;
+    readonly branch: string;
 }
 /** The server has the branch, with the same last commit as the local branch. */
  | {

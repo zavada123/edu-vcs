@@ -6,13 +6,13 @@ import "./rich-text.css";
 interface Props {
     /** To show another scenario, give the component a new `key`, for example the scenario id. */
     readonly scenario: Scenario;
-    /** Called after every check; `solved` is true when all conditions are met. */
+    /** Called with `true` as soon as every goal of the task is met (the checklist ticks them while the student works). */
     readonly onCheck?: (solved: boolean) => void;
     /** Called with the log of all steps each time it changes. */
     readonly onChange?: (ops: ReadonlyArray<Op>) => void;
     /** A log saved earlier: the trainer starts with these steps made. */
     readonly initialOps?: ReadonlyArray<Op>;
-    /** `false` hides «Перевірити» when the page checks the answer itself. */
+    /** `false`: the page checks the answer itself, so the card shows the goals without ticks. */
     readonly selfCheck?: boolean;
     /** The exercise after this one: after a passed check the task card shows «Наступне завдання». */
     readonly next?: NextExercise;

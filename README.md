@@ -40,7 +40,7 @@ Nothing runs real git and nothing goes to the disk or the network. The student-f
 - **A made-up server** (`https://hub.edu/…`) with its own graph. Classmates «Оля» and «Тарас» push commits to it, so the student meets `pull`, a rejected `push` and a merge of their own and others' work.
 - **Real merge cases:** fast-forward, a merge commit, and a conflict with `<<<<<<<`, `=======`, `>>>>>>>` marks. `git add` refuses a file that still has the marks.
 - **Safe rules of git:** `switch` refuses to lose uncommitted changes, `branch -d` refuses a branch that is not merged, the first `push` of a branch asks for `-u`.
-- **Task card** with numbered steps, «Перевірити», the result of each goal with a hint, «Наступне завдання» and a command cheat sheet.
+- **Task card** with numbered steps and a live checklist of the goals: a box gets its tick as soon as the student meets the goal, the first open goal shows a 💡 hint, and «Наступне завдання» appears when every box is ticked. A command cheat sheet is below.
 - **Phone layout** and **full screen**.
 - **Replayable action log:** the trainer reports every step (a command or a saved file); a page can save the log and start the trainer again from it.
 
@@ -52,7 +52,7 @@ Nothing runs real git and nothing goes to the disk or the network. The student-f
 | 9 | Гілки й злиття | Нова гілка · Робота в гілці · Злиття гілок · Дві лінії — одне ціле · Конфлікт! |
 | 10 | Спільна робота: сервер, push і pull | Копія з сервера · Відправ на сервер · Зміни однокласниці · Спершу pull, потім push · Свій проєкт на сервері |
 
-Each task has a reference solution in `src/scenarios/solutions.ts`. A test checks that no task is solved at the start and that every task is solved by its reference steps.
+Each task has a reference solution in `src/scenarios/solutions.ts`. A test checks that no goal is met at the start (the checklist starts empty) and that every task is solved by its reference steps.
 
 ## Installation
 
@@ -86,10 +86,10 @@ Give the component a new `key` for another task. The trainer fills its parent: g
 | Prop | Type | |
 |---|---|---|
 | `scenario` | `Scenario` | The task. |
-| `onCheck` | `(solved: boolean) => void` | After every «Перевірити». |
+| `onCheck` | `(solved: boolean) => void` | Called with `true` as soon as every goal is met. |
 | `onChange` | `(ops: ReadonlyArray<Op>) => void` | The log of the student's steps, after each step. |
 | `initialOps` | `ReadonlyArray<Op>` | A saved log: the trainer starts with these steps made. |
-| `selfCheck` | `boolean` | `false` hides «Перевірити» when the page checks the answer itself. Default `true`. |
+| `selfCheck` | `boolean` | `false`: the page checks the answer itself, so the checklist shows the goals without ticks and hints. Default `true`. |
 | `next` | `{ title, go }` | The next task: the task card offers it after a passed check. |
 | `openFullScreen` | `number` | Each new positive value opens the trainer in full screen. |
 
@@ -128,7 +128,7 @@ const task: Scenario = {
 }
 ```
 
-`setup` can also make a repository on the server (`{ op: "server", url }`) and a classmate's commit there (`{ op: "classmate", url, author, files, message }`). Goals: `repo`, `ran`, `committed`, `notCommitted`, `clean`, `commits`, `branchExists`, `onBranch`, `ahead`, `merged`, `mergeCommit`, `restored`, `uncommitted`, `lastCommitChanged`, `noConflict`, `remote`, `pushed`, `hasCommitBy` (see `src/core/goals.ts`).
+`setup` can also make a repository on the server (`{ op: "server", url }`) and a classmate's commit there (`{ op: "classmate", url, author, files, message }`). Goals: `repo`, `ran`, `committed`, `notCommitted`, `clean`, `commits`, `branchExists`, `onBranch`, `ahead`, `merged`, `mergeCommit`, `restored`, `uncommitted`, `lastCommitChanged`, `noConflict`, `remote`, `serverHas`, `pushed`, `hasCommitBy` (see `src/core/goals.ts`).
 
 ## Simplifications
 

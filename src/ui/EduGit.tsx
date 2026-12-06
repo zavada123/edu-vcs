@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react"
-import { allMet } from "../core/goals.ts"
+import { allMet, checkGoals } from "../core/goals.ts"
 import type { GraphRefs } from "../core/graph.ts"
 import { buildWorld, type Op } from "../core/ops.ts"
 import { REMOTE_NAME, type ServerRepo } from "../core/repo.ts"
@@ -17,13 +17,13 @@ import "./rich-text.css"
 interface Props {
   /** To show another scenario, give the component a new `key`, for example the scenario id. */
   readonly scenario: Scenario
-  /** Called after every check; `solved` is true when all conditions are met. */
+  /** Called with `true` as soon as every goal of the task is met (the checklist ticks them while the student works). */
   readonly onCheck?: (solved: boolean) => void
   /** Called with the log of all steps each time it changes. */
   readonly onChange?: (ops: ReadonlyArray<Op>) => void
   /** A log saved earlier: the trainer starts with these steps made. */
   readonly initialOps?: ReadonlyArray<Op>
-  /** `false` hides «Перевірити» when the page checks the answer itself. */
+  /** `false`: the page checks the answer itself, so the card shows the goals without ticks. */
   readonly selfCheck?: boolean
   /** The exercise after this one: after a passed check the task card shows «Наступне завдання». */
   readonly next?: NextExercise
@@ -64,9 +64,16 @@ export const EduGit = ({ scenario, onCheck, onChange, initialOps = [], selfCheck
     changed.current?.(state.ops)
   }, [state.ops])
 
+  // The checklist is live: the trainer reports the exercise solved as soon as every goal is met.
+  const results = useMemo(() => checkGoals(world, scenario.goals), [world, scenario])
+  const solved = selfCheck && allMet(results)
+  const reported = useRef(onCheck)
   useEffect(() => {
-    if (state.results !== null) onCheck?.(allMet(state.results))
-  }, [state.results, onCheck])
+    reported.current = onCheck
+  })
+  useEffect(() => {
+    if (solved) reported.current?.(true)
+  }, [solved])
 
   const onOp = useCallback((op: Op) => dispatch({ type: "op", op }), [])
   const onRun = useCallback((line: string) => dispatch({ type: "op", op: { op: "cmd", line } }), [])
@@ -77,7 +84,7 @@ export const EduGit = ({ scenario, onCheck, onChange, initialOps = [], selfCheck
     <div className={`eg-root ${full ? "is-full" : ""} ${taskOpen ? "has-task" : ""}`}>
       <TaskPanel
         scenario={scenario}
-        state={state}
+        results={results}
         open={taskOpen}
         onToggle={() => setTaskOpen(false)}
         dispatch={dispatch}

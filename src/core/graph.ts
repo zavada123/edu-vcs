@@ -54,7 +54,7 @@ export const layoutGraph = (refs: GraphRefs): Graph => {
   const col = new Map(list.map((c, i) => [c.id, i]))
   const row = new Map<string, number>()
   const rowNames: Array<string> = []
-  for (const [name, tip] of branchOrder(refs)) {
+  const claim = (name: string, tip: string) => {
     let id: string | undefined = tip
     let claimed = false
     while (id !== undefined && !row.has(id)) {
@@ -64,6 +64,9 @@ export const layoutGraph = (refs: GraphRefs): Graph => {
     }
     if (claimed) rowNames.push(name)
   }
+  for (const [name, tip] of branchOrder(refs)) claim(name, tip)
+  // Commits that only a merge reaches (a branch merged and gone, a classmate's commit under a merge): a row of their own.
+  for (const c of [...list].reverse()) if (!row.has(c.id)) claim("", c.id)
   const labels = (id: string): ReadonlyArray<GraphLabel> => [
     ...Object.entries(refs.branches)
       .filter(([, at]) => at === id)

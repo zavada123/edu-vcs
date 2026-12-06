@@ -64,7 +64,6 @@ const history: Scenario = {
   setup: committedPoem,
   goals: [
     { type: "commits", min: 3, text: "В історії щонайменше 3 коміти", hint: "Зміни файл, збережи його, тоді `git add` і `git commit` — і так двічі." },
-    { type: "clean", text: "Усі зміни закомічено", hint: "Перевір `git status`: чи все додано й закомічено?" },
     { type: "ran", command: "git log", text: "Ти подивився історію `git log`", hint: "Надрукуй `git log --oneline`." }
   ]
 }
@@ -112,7 +111,6 @@ const staging: Scenario = {
   goals: [
     { type: "committed", path: "virsh.txt", contains: "Вітер грає", text: "Нова строфа вірша є в коміті", hint: "`git add virsh.txt`, тоді `git commit -m \"Нова строфа\"`." },
     { type: "lastCommitChanged", paths: ["virsh.txt"], text: "Останній коміт змінив лише «virsh.txt»", hint: "Якщо в коміт потрапила чернетка, почни спочатку й додай лише вірш." },
-    { type: "uncommitted", path: "plan.txt", text: "Чернетка «plan.txt» лишилася незбереженою", hint: "Не додавай «plan.txt» командою `git add`." }
   ]
 }
 
@@ -156,7 +154,6 @@ const branchCommit: Scenario = {
   setup: [...paper, cmd("git switch -c sport")],
   goals: [
     { type: "committed", path: "sport.txt", branch: "sport", text: "На гілці «sport» є коміт із «sport.txt»", hint: "Перейди на «sport», створи файл, тоді `git add` і `git commit`." },
-    { type: "notCommitted", path: "sport.txt", branch: "main", text: "Гілка «main» не змінилася", hint: "Комітити треба на гілці «sport», а не на «main»." },
     { type: "onBranch", name: "main", text: "Ти повернувся на «main»", hint: "Надрукуй `git switch main`." }
   ]
 }
@@ -177,7 +174,6 @@ const mergeFastForward: Scenario = {
   goals: [
     { type: "merged", from: "pogoda", into: "main", text: "Гілку «pogoda» злито в «main»", hint: "На гілці «main» надрукуй `git merge pogoda`." },
     { type: "committed", path: "pogoda.txt", branch: "main", text: "На «main» є прогноз погоди", hint: "Після злиття «pogoda.txt» з'явиться на «main»." },
-    { type: "onBranch", name: "main", text: "Ти на гілці «main»", hint: "Зливають у поточну гілку: спершу `git switch main`." }
   ]
 }
 
@@ -206,7 +202,6 @@ const mergeTwo: Scenario = {
   goals: [
     { type: "mergeCommit", branch: "main", text: "На «main» є коміт злиття", hint: "На гілці «main» надрукуй `git merge anekdoty`." },
     { type: "committed", path: "anekdoty.txt", branch: "main", text: "Анекдоти потрапили на «main»", hint: "Злий гілку «anekdoty» в «main»." },
-    { type: "committed", path: "gazeta.txt", branch: "main", contains: "ярмарок", text: "Оголошення з «main» теж на місці", hint: "Злиття зберігає зміни обох гілок." }
   ]
 }
 
@@ -236,8 +231,7 @@ const conflict: Scenario = {
   ],
   goals: [
     { type: "merged", from: "dyzain", into: "main", text: "Гілку «dyzain» злито в «main»", hint: "Надрукуй `git merge dyzain`, виправ файл, `git add` і `git commit`." },
-    { type: "noConflict", text: "У файлах немає позначок конфлікту", hint: "Прибери рядки <<<<<<< HEAD, ======= і >>>>>>> dyzain і збережи файл." },
-    { type: "clean", text: "Злиття закомічено, папка чиста", hint: "Після виправлення: `git add zagolovok.txt` і `git commit -m \"...\"`." }
+    { type: "noConflict", text: "Конфлікт вирішено й закомічено", hint: "Прибери рядки <<<<<<< HEAD, ======= і >>>>>>> dyzain, збережи файл, тоді `git add zagolovok.txt` і `git commit -m \"...\"`." },
   ]
 }
 
@@ -289,7 +283,7 @@ const push: Scenario = {
   setup: cloned,
   goals: [
     { type: "committed", path: "hurtky.txt", branch: "main", text: "«hurtky.txt» є в коміті", hint: "Створи файл, тоді `git add` і `git commit`." },
-    { type: "pushed", branch: "main", text: "Сервер має всі твої коміти", hint: "Надрукуй `git push`." }
+    { type: "serverHas", path: "hurtky.txt", branch: "main", text: "«hurtky.txt» є на сервері", hint: "Надрукуй `git push`." }
   ]
 }
 
@@ -307,7 +301,6 @@ const pull: Scenario = {
   setup: [...cloned, { op: "classmate", url: CLASS_SITE, author: "Оля", message: "Сторінка з фото", files: { "foto.txt": "Фото з екскурсії до Карпат" } }],
   goals: [
     { type: "committed", path: "foto.txt", branch: "main", text: "Коміт Олі з «foto.txt» тепер у тебе", hint: "Надрукуй `git pull`." },
-    { type: "clean", text: "Папка чиста", hint: "`git status` покаже, що не так." }
   ]
 }
 
@@ -332,7 +325,7 @@ const rejected: Scenario = {
   ],
   goals: [
     { type: "committed", path: "rozklad.txt", branch: "main", contains: "Вівторок", text: "Коміт Тараса тепер у тебе", hint: "Надрукуй `git pull`." },
-    { type: "committed", path: "novyny.txt", branch: "main", text: "Твої новини на місці", hint: "Не скасовуй свій коміт: `git pull` поєднає обидва." },
+    { type: "serverHas", path: "novyny.txt", branch: "main", text: "Твої новини на сервері", hint: "Спершу `git pull`, тоді `git push`." },
     { type: "pushed", branch: "main", text: "Сервер має твій коміт і коміт злиття", hint: "Після `git pull` надрукуй `git push`." }
   ]
 }

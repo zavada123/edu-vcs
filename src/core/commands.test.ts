@@ -96,3 +96,14 @@ describe("parseOps", () => {
     expect(parseOps("nope")).toBeUndefined()
   })
 })
+
+describe("layoutGraph", () => {
+  it("puts a merged commit that no branch names on its own row", async () => {
+    const { layoutGraph } = await import("./graph.ts")
+    const r = run("git init", "git add .", 'git commit -m "1"', "git switch -c b", "echo x > b.txt", "git add .", 'git commit -m "2"', "git switch main", "echo y > a.txt", 'git commit -am "3"', "git merge b", "git branch -d b")
+    const repo = r.world.repo
+    if (repo === null) throw new Error("no repo")
+    const g = layoutGraph({ commits: repo.commits, branches: repo.branches, head: repo.head, remote: {} })
+    expect(new Set(g.nodes.map((n) => n.row)).size).toBe(2)
+  })
+})

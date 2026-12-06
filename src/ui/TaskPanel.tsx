@@ -1,8 +1,8 @@
 import { HELP } from "../core/commands.ts"
-import { allMet } from "../core/goals.ts"
+import { allMet, type GoalResult } from "../core/goals.ts"
 import type { Scenario } from "../scenarios/types.ts"
 import { RichText } from "./RichText.tsx"
-import type { UiAction, UiState } from "./store.ts"
+import type { UiAction } from "./store.ts"
 
 /** The exercise the page opens after this one. */
 export interface NextExercise {
@@ -12,19 +12,22 @@ export interface NextExercise {
 
 interface Props {
   readonly scenario: Scenario
-  readonly state: UiState
+  /** The goals as they are now: the checklist ticks a goal as soon as the student meets it. */
+  readonly results: ReadonlyArray<GoalResult>
+  /** `false`: the page checks the answer itself, so the card shows the goals without ticks and hints. */
+  readonly selfCheck: boolean
   readonly open: boolean
   readonly onToggle: () => void
   readonly dispatch: (action: UiAction) => void
-  readonly selfCheck: boolean
   readonly next: NextExercise | undefined
   readonly onNext: () => void
 }
 
-/** The task card: what to do, «Перевірити», the result of each condition and the command cheat sheet. */
-export const TaskPanel = ({ scenario, state, open, onToggle, dispatch, selfCheck, next, onNext }: Props) => {
-  const results = state.results
-  const solved = results !== null && allMet(results)
+/** The task card: what to do, a live checklist of the goals with a hint for the next one, and the cheat sheet. */
+export const TaskPanel = ({ scenario, results, selfCheck, open, onToggle, dispatch, next, onNext }: Props) => {
+  const solved = selfCheck && allMet(results)
+  const done = results.filter((r) => r.ok).length
+  const firstOpen = results.findIndex((r) => !r.ok)
   return (
     <div className={`eg-task ${open ? "is-open" : ""}`}>
       <div className="eg-task-head">
@@ -40,39 +43,43 @@ export const TaskPanel = ({ scenario, state, open, onToggle, dispatch, selfCheck
           </li>
         ))}
       </ol>
-      <div className="eg-task-actions">
-        {selfCheck && (
-          <button type="button" className="eg-check" onClick={() => dispatch({ type: "check", goals: scenario.goals })}>
-            Перевірити
+      <div className={`eg-goals ${solved ? "is-solved" : ""}`}>
+        <p className="eg-goals-head" role="status">
+          {solved ? "🎉 Молодець! Усе виконано." : selfCheck ? `Виконано ${done} з ${results.length}` : "Що треба зробити"}
+        </p>
+        <ul>
+          {results.map((r, i) => {
+            const ok = selfCheck && r.ok
+            return (
+              <li key={r.text} className={ok ? "is-ok" : ""}>
+                <span className="eg-box" aria-hidden="true">
+                  {ok ? "✓" : ""}
+                </span>
+                <span className="eg-goal-text">
+                  <RichText text={r.text} />
+                  <span className="eg-visually-hidden">{ok ? " — виконано" : " — ще не виконано"}</span>
+                  {selfCheck && i === firstOpen && (
+                    <small>
+                      💡 <RichText text={r.hint} />
+                    </small>
+                  )}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+        {solved && next !== undefined && (
+          <button type="button" className="eg-next" onClick={onNext}>
+            <span>Наступне завдання →</span>
+            <small>{next.title}</small>
           </button>
         )}
+      </div>
+      <div className="eg-task-actions">
         <button type="button" className="eg-reset" onClick={() => dispatch({ type: "reset" })}>
           Почати спочатку
         </button>
       </div>
-      {results !== null && (
-        <div className={`eg-results ${solved ? "is-solved" : ""}`} role="status">
-          <p className="eg-results-head">{solved ? "🎉 Молодець! Усе виконано." : `Виконано ${results.filter((r) => r.ok).length} з ${results.length}`}</p>
-          <ul>
-            {results.map((r) => (
-              <li key={r.text} className={r.ok ? "is-ok" : "is-bad"}>
-                <span aria-hidden="true">{r.ok ? "✅" : "❌"}</span> <RichText text={r.text} />
-                {!r.ok && (
-                  <small>
-                    <RichText text={r.hint} />
-                  </small>
-                )}
-              </li>
-            ))}
-          </ul>
-          {solved && next !== undefined && (
-            <button type="button" className="eg-next" onClick={onNext}>
-              <span>Наступне завдання →</span>
-              <small>{next.title}</small>
-            </button>
-          )}
-        </div>
-      )}
       <details className="eg-cheat">
         <summary>Шпаргалка команд</summary>
         <dl>

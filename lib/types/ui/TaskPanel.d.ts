@@ -1,5 +1,6 @@
+import { type GoalResult } from "../core/goals.ts";
 import type { Scenario } from "../scenarios/types.ts";
-import type { UiAction, UiState } from "./store.ts";
+import type { UiAction } from "./store.ts";
 /** The exercise the page opens after this one. */
 export interface NextExercise {
     readonly title: string;
@@ -7,14 +8,16 @@ export interface NextExercise {
 }
 interface Props {
     readonly scenario: Scenario;
-    readonly state: UiState;
+    /** The goals as they are now: the checklist ticks a goal as soon as the student meets it. */
+    readonly results: ReadonlyArray<GoalResult>;
+    /** `false`: the page checks the answer itself, so the card shows the goals without ticks and hints. */
+    readonly selfCheck: boolean;
     readonly open: boolean;
     readonly onToggle: () => void;
     readonly dispatch: (action: UiAction) => void;
-    readonly selfCheck: boolean;
     readonly next: NextExercise | undefined;
     readonly onNext: () => void;
 }
-/** The task card: what to do, «Перевірити», the result of each condition and the command cheat sheet. */
-export declare const TaskPanel: ({ scenario, state, open, onToggle, dispatch, selfCheck, next, onNext }: Props) => import("react").JSX.Element;
+/** The task card: what to do, a live checklist of the goals with a hint for the next one, and the cheat sheet. */
+export declare const TaskPanel: ({ scenario, results, selfCheck, open, onToggle, dispatch, next, onNext }: Props) => import("react").JSX.Element;
 export {};

@@ -1,4 +1,3 @@
-import { type Goal, type GoalResult } from "../core/goals.ts";
 import { type Op } from "../core/ops.ts";
 import type { Line, World } from "../core/world.ts";
 export interface UiState {
@@ -6,16 +5,12 @@ export interface UiState {
     readonly world: World;
     readonly ops: ReadonlyArray<Op>;
     readonly lines: ReadonlyArray<Line>;
-    readonly results: ReadonlyArray<GoalResult> | null;
     /** Counts «Почати спочатку», so the editor drops its draft. */
     readonly resets: number;
 }
 export type UiAction = {
     readonly type: "op";
     readonly op: Op;
-} | {
-    readonly type: "check";
-    readonly goals: ReadonlyArray<Goal>;
 } | {
     readonly type: "reset";
 } | {

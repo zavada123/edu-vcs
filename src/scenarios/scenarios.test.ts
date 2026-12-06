@@ -14,7 +14,8 @@ describe("scenarios", () => {
   for (const s of scenarios) {
     describe(s.id, () => {
       const start = buildWorld(s.setup)
-      it("is not solved at the start", () => {
+      it("has no goal met at the start, so the checklist starts empty", () => {
+        expect(checkGoals(start, s.goals).filter((r) => r.ok).map((r) => r.text)).toEqual([])
         expect(allMet(checkGoals(start, s.goals))).toBe(false)
       })
       it("is solved by the reference steps", () => {
