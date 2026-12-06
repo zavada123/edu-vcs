@@ -1,0 +1,792 @@
+/* Trainer look. All classes start with `eg-` so the trainer can live inside any page. */
+
+.eg-root {
+  --eg-accent: #2563eb;
+  --eg-accent-soft: rgba(37, 99, 235, 0.12);
+  --rt-accent: #1d4ed8;
+  --eg-text: #1b2230;
+  --eg-muted: #5b6577;
+  --eg-line: #d6dce5;
+  --eg-ok: #15803d;
+  --eg-bad: #b91c1c;
+  --eg-font: 14px;
+  --eg-task-w: 320px;
+  --eg-term-bg: #0f172a;
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  overflow: hidden;
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: linear-gradient(160deg, #cfe8d8 0%, #a8cdb9 100%);
+  font: var(--eg-font) / 1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--eg-text);
+  text-align: left;
+}
+
+.eg-root *,
+.eg-root *::before,
+.eg-root *::after {
+  box-sizing: border-box;
+}
+
+.eg-root button,
+.eg-root input,
+.eg-root textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.eg-root button {
+  cursor: pointer;
+}
+
+.eg-root button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.eg-root button:focus-visible,
+.eg-root input:focus-visible,
+.eg-root textarea:focus-visible,
+.eg-root summary:focus-visible {
+  outline: 3px solid var(--eg-accent);
+  outline-offset: 1px;
+}
+
+.eg-root h2,
+.eg-root h3 {
+  margin: 0;
+  color: inherit;
+}
+
+.eg-muted {
+  color: var(--eg-muted);
+}
+
+.eg-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.eg-empty {
+  margin: 6px 0;
+  color: var(--eg-muted);
+  font-style: italic;
+}
+
+.eg-small {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--eg-line);
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.eg-small:hover:not(:disabled) {
+  border-color: var(--eg-accent);
+}
+
+.eg-small.is-main {
+  border-color: var(--eg-accent);
+  background: var(--eg-accent);
+  color: #fff !important;
+}
+
+/* ── Window ──────────────────────────────────────────────────── */
+
+.eg-window {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  background: #f4f7fa;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+}
+
+.eg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--eg-line);
+  background: #fff;
+}
+
+.eg-title {
+  font-size: 1.05em;
+}
+
+.eg-branch {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--eg-accent-soft);
+  color: #1e3a8a;
+}
+
+.eg-bar-gap {
+  flex: 1;
+}
+
+.eg-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+}
+
+.eg-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eg-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.eg-root h3 {
+  font-size: 0.95em;
+  font-weight: 700;
+}
+
+/* ── Files ───────────────────────────────────────────────────── */
+
+.eg-files {
+  flex: none;
+  width: 260px;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--eg-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.eg-file-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eg-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+}
+
+.eg-file:hover:not(:disabled),
+.eg-file.is-open {
+  border-color: var(--eg-line);
+  background: #f1f5f9;
+}
+
+.eg-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.92em;
+}
+
+.eg-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.eg-mark.is-untracked { background: #64748b; }
+.eg-mark.is-modified { background: #c2410c; }
+.eg-mark.is-staged { background: #15803d; }
+.eg-mark.is-conflict { background: #b91c1c; }
+.eg-mark.is-deleted { background: #7f1d1d; }
+.eg-mark.is-saved { background: #e2e8f0; color: #334155; }
+
+.eg-new-file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.eg-new-file input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--eg-line);
+  border-radius: 6px;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.eg-bad-name {
+  width: 100%;
+  color: var(--eg-bad);
+}
+
+.eg-editor {
+  margin-top: 8px;
+}
+
+.eg-editor textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 8px;
+  border: 1px solid var(--eg-line);
+  border-radius: 6px;
+  background: #fffef7;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.eg-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.eg-editor-actions small {
+  color: #c2410c;
+}
+
+.eg-legend {
+  margin-top: 10px;
+  font-size: 0.88em;
+  color: var(--eg-muted);
+}
+
+.eg-legend summary {
+  cursor: pointer;
+}
+
+.eg-legend ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eg-legend li {
+  margin-bottom: 4px;
+}
+
+/* ── Graphs ──────────────────────────────────────────────────── */
+
+.eg-graphs {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  max-height: 45%;
+  min-height: 0;
+}
+
+.eg-graph {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border: 1px solid var(--eg-line);
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.eg-graph-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.eg-graph-svg {
+  display: block;
+}
+
+.eg-edge {
+  fill: none;
+  stroke-width: 3;
+}
+
+.eg-head-ring {
+  fill: none;
+  stroke: #0f172a;
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.eg-node-id {
+  fill: var(--eg-muted);
+  font: 11px ui-monospace, Consolas, monospace;
+}
+
+.eg-label rect {
+  fill: #e0e7ff;
+  stroke: #6366f1;
+}
+
+.eg-label text {
+  fill: #312e81;
+  font: 700 11px ui-monospace, Consolas, monospace;
+}
+
+.eg-label.is-head rect {
+  fill: #1d4ed8;
+  stroke: #1d4ed8;
+}
+
+.eg-label.is-head text {
+  fill: #fff;
+}
+
+.eg-label.is-remote rect {
+  fill: #fef3c7;
+  stroke: #d97706;
+  stroke-dasharray: 3 2;
+}
+
+.eg-label.is-remote text {
+  fill: #78350f;
+}
+
+.eg-graph-list {
+  margin-top: 4px;
+  font-size: 0.85em;
+}
+
+.eg-graph-list summary {
+  cursor: pointer;
+  color: var(--eg-muted);
+}
+
+.eg-graph-list ol {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+/* ── Terminal ────────────────────────────────────────────────── */
+
+.eg-term {
+  flex: 1;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  background: var(--eg-term-bg);
+  color: #e2e8f0;
+  font: 13px / 1.45 ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  overflow: hidden;
+}
+
+.eg-term-screen {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px 4px;
+}
+
+.eg-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.eg-line.is-cmd { color: #fff; font-weight: 700; margin-top: 6px; }
+.eg-line.is-err { color: #fca5a5; }
+.eg-line.is-del { color: #f87171; }
+.eg-line.is-add { color: #4ade80; }
+.eg-line.is-ok { color: #86efac; }
+.eg-line.is-tip { color: #fcd34d; }
+
+.eg-prompt {
+  color: #60a5fa;
+  white-space: nowrap;
+}
+
+.eg-term-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid #1e293b;
+}
+
+.eg-term-input input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  color: #fff !important;
+  caret-color: #4ade80;
+}
+
+.eg-term-input input:focus-visible {
+  outline: none;
+}
+
+.eg-term-input:focus-within {
+  background: #111c33;
+}
+
+.eg-term-input input::placeholder {
+  color: #64748b;
+}
+
+/* ── Task card ───────────────────────────────────────────────── */
+
+.eg-task {
+  flex: none;
+  width: var(--eg-task-w);
+  max-height: 100%;
+  overflow: auto;
+  display: none;
+  padding: 14px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+}
+
+.eg-task.is-open {
+  display: block;
+}
+
+.eg-task-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.eg-task-head h2 {
+  flex: 1;
+  font-size: 1.15em;
+}
+
+.eg-task-hide {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+}
+
+.eg-task-steps {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  counter-reset: eg-step;
+}
+
+.eg-task-steps li {
+  position: relative;
+  margin-bottom: 8px;
+  padding-left: 32px;
+  counter-increment: eg-step;
+}
+
+.eg-task-steps li::before {
+  content: counter(eg-step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--eg-accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.eg-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.eg-check,
+.eg-reset {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-weight: 600 !important;
+}
+
+.eg-check {
+  border: 0;
+  background: var(--eg-accent);
+  color: #fff !important;
+}
+
+.eg-reset {
+  border: 1px solid var(--eg-line);
+  background: #fff;
+}
+
+.eg-results {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #fff7ed;
+}
+
+.eg-results.is-solved {
+  background: #ecfdf3;
+}
+
+.eg-results-head {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.eg-results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eg-results li {
+  margin-bottom: 6px;
+}
+
+.eg-results small {
+  display: block;
+  margin-left: 24px;
+  color: var(--eg-bad);
+}
+
+.eg-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #15803d;
+  color: #fff !important;
+  font-weight: 700 !important;
+  font-size: 1.05em;
+  text-align: left;
+}
+
+.eg-next:hover {
+  background: #166534;
+}
+
+.eg-next small {
+  color: #dcfce7;
+  font-weight: 500;
+  font-size: 0.85em;
+}
+
+.eg-cheat {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--eg-line);
+}
+
+.eg-cheat summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.eg-cheat dl {
+  margin: 8px 0 0;
+}
+
+.eg-cheat dl > div {
+  margin-bottom: 6px;
+}
+
+.eg-cheat dt code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.eg-cheat dd {
+  margin: 0;
+  color: var(--eg-muted);
+  font-size: 0.9em;
+}
+
+/* ── Full screen ─────────────────────────────────────────────── */
+
+.eg-root.is-full {
+  position: fixed;
+  z-index: 900;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 0;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+
+:root.eg-page-full,
+:root.eg-page-full body {
+  overflow: hidden;
+}
+
+/* ── Narrow: the task card floats, the panels stack ──────────── */
+
+@container (max-width: 1100px) {
+  .eg-task {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    z-index: 500;
+    max-height: calc(100% - 32px);
+    width: min(var(--eg-task-w), calc(100% - 32px));
+  }
+
+  .eg-files {
+    width: 210px;
+  }
+}
+
+@container (max-width: 760px) {
+  .eg-body {
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  .eg-files {
+    width: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .eg-main {
+    flex: none;
+  }
+
+  .eg-graphs {
+    flex-direction: column;
+    max-height: none;
+  }
+
+  .eg-term {
+    flex: none;
+    height: 340px;
+  }
+}
+
+@media (max-width: 640px) {
+  .eg-root,
+  .eg-root.is-full {
+    padding: 0;
+  }
+}
+/*
+ * Look of marked task and hint texts (rich-text.ts). The same file is in every eduprostir trainer.
+ * A trainer sets --rt-accent (and, on a dark panel, --rt-key-bg, --rt-key-line, --rt-key-text, --rt-name, --rt-name-bg)
+ * on its root.
+ */
+
+.rt-ui {
+  font-weight: 700;
+  color: var(--rt-accent, #1d4ed8);
+}
+
+.rt-code {
+  padding: 0 0.3em;
+  border-radius: 4px;
+  background: var(--rt-code-bg, rgba(15, 23, 42, 0.07));
+  font-family: ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.92em;
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.rt-name {
+  padding: 0 0.15em;
+  border-radius: 4px;
+  background: var(--rt-name-bg, rgba(250, 204, 21, 0.35));
+  color: var(--rt-name, #1b2230);
+  font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.rt-keys {
+  white-space: nowrap;
+}
+
+.rt-key {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--rt-key-line, #b8c0cc);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--rt-key-bg, #f8fafc);
+  color: var(--rt-key-text, #1b2230);
+  font: 600 0.88em / 1.3 ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  font-variant-ligatures: none;
+  text-align: center;
+  vertical-align: 0.05em;
+}
+
+.rt-plus {
+  margin: 0 0.15em;
+  opacity: 0.7;
+}
+
+.rt-color {
+  font-weight: 700;
+}
+.rt-red { color: var(--rt-red, #dc2626); }
+.rt-green { color: var(--rt-green, #15803d); }
+.rt-blue { color: var(--rt-blue, #2563eb); }
+.rt-yellow { color: var(--rt-yellow, #a16207); }
+.rt-orange { color: var(--rt-orange, #c2410c); }
+.rt-purple { color: var(--rt-purple, #7e22ce); }
+/*$vite$:1*/
